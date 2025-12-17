@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Memórias</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Playfair Display', serif;
+      background: #f3e9d7;
+      color: #b89b4f;
+      overflow-x: hidden;
+    }
+
+    .gold {
+      background: linear-gradient(90deg, #bfa14a, #f5e18c, #bfa14a);
+      background-size: 200% auto;
+      color: transparent;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: inline-block;
+      animation: shine 3s linear infinite;
+    }
+
+    @keyframes shine {
+      to { background-position: 200% center; }
+    }
+
+    .screen {
+      min-height: 100vh;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .typing {
+      font-size: 1.2rem;
+      margin: 12px 0;
+      min-height: 1.5em;
+    }
+
+    .camera {
+      margin-top: 30px;
+      width: 90px;
+      height: 90px;
+      display: none;
+      cursor: pointer;
+    }
+
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: white;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 999;
+      transition: opacity 0.2s ease;
+    }
+
+    .flash.active { opacity: 1; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: #f7eddc;
+      width: 90%;
+      max-width: 420px;
+      max-height: 85vh;
+      border-radius: 16px;
+      padding: 16px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .close {
+      position: sticky;
+      top: 0;
+      text-align: right;
+      font-size: 1.4rem;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .frame {
+      border: 4px solid #bfa14a;
+      border-radius: 12px;
+      padding: 6px;
+      margin-bottom: 12px;
+    }
+
+    .frame img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .modal-text {
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .album {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(243,233,215,0.9);
+      overflow-x: auto;
+    }
+
+    .thumb {
+      width: 50px;
+      height: 50px;
+      border: 2px solid #bfa14a;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    audio { display: none; }
+  </style>
+</head>
+
+<body>
+
+<div class="flash" id="flash"></div>
+
+<div class="screen">
+  <div id="t1" class="typing gold"></div>
+  <div id="t2" class="typing gold"></div>
+  <div id="t3" class="typing gold"></div>
+  <div id="t4" class="typing gold"></div>
+
+  <img src="camera.png" class="camera" id="camera" />
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="close" id="close">✕</div>
+    <div class="frame">
+      <img id="modalImg" src="" />
+    </div>
+    <div id="modalText" class="modal-text gold"></div>
+  </div>
+</div>
+
+<div class="album" id="album"></div>
+
+<audio id="music" src="msc.mp3" loop></audio>
+
+<script>
+  const t1 = document.getElementById('t1');
+  const t2 = document.getElementById('t2');
+  const t3 = document.getElementById('t3');
+  const t4 = document.getElementById('t4');
+  const camera = document.getElementById('camera');
+  const flash = document.getElementById('flash');
+  const modal = document.getElementById('modal');
+  const close = document.getElementById('close');
+  const modalImg = document.getElementById('modalImg');
+  const modalText = document.getElementById('modalText');
+  const album = document.getElementById('album');
+  const music = document.getElementById('music');
+
+  let typingInterval = null;
+
+  const frases = [
+    '...',
+    '...',
+    '...',
+    'Algumas memórias não saiem da cabeça. Elas apenas esperam o momento certo para serem revividas. Após tirar uma foto e abrir, você pode tirar mais 6 fotos e ver o que tem.'
+  ];
+
+  const fotos = [
+    { img: '1.jpg', text: 'acho que eu não conseguiria pensar que você não existe. na verdade, eu acho que as pessoas não conseguiriam fingir isto. é específico o reconforto conversar com você e conhecer um pouco mais o seu lado escondido. é de se conversar com o sol e pedir pra ele ficar mais fraco quando você caminha sob o dia, sabia? e eu falo de você pras estrelas, e eu peço para que elas te guiem à noite. eu tento disfarçar um pouco ( ou não ), e mesmo que se eu tentasse dar passos pra longe, mas cada movimento meu ainda tropeçaria em seu nome. ' },
+    { img: '2.jpg', text: 'você simplesmente permanece, em ecos pela mente. afinal mais uma das suas características é ser tão inesquecivel como um perfume que impregna o cheiro inteiro que não sai nem banhado em lama, existe essa teimosia bonita. afinal te conhecer é uma experiência única, sem volta, é literalmente aprender a admirar não só os detalhes grandes dos quais você tem como por exemplo os rostinhos espontâneos de labubu que você faz de repente, entende?' },
+    { img: '3.jpg', text: 'sabe, nas noites silenciosas em que estou só e o mundo inteiro fica silencioso, você é o barulho bonito que eu escuto, ressoando da sua voz do dia a dia contando desde as pequenas fofocas até de reclamções, felicidades do dia a dia. é você que acende pequenas luzes dentro da minha escuridão mesmo sem saber. e eu sigo pedindo para o vento levar um pouco de você até mim, só pra ver se ele me toca com a sua delicadeza. a delicadeza de alguém que merece ser cuidada, escondida de todo esse mundo que cobra tanto de você. do tanto que você já doa a ele.' },
+    { img: '4.jpg', text: 'a verdade, é que você é imensurável. você é tão bonita quanto a musica de pax mundi que você tanto gostou e essa é uma memória sobre você que eu guardo comigo.' },
+    { img: '5.jpg', text: 'e bem... é aqui que eu paro pra finalmente perceber que o silêncio constante é a melhor palavra que eu poderia ter pra te admirar, numa eterna memória que é você.' },
+    { img: '6.jpg', text: 'e obrigado por ser a memória mais bonita que eu já tive.' }
+  ];
+
+  let fotoIndex = 0;
+
+  function typeText(el, text, speed = 150) {
+    if (typingInterval) clearInterval(typingInterval);
+
+    let i = 0;
+    el.textContent = '';
+
+    typingInterval = setInterval(() => {
+      el.textContent += text[i];
+      i++;
+      if (i >= text.length) {
+        clearInterval(typingInterval);
+        typingInterval = null;
+      }
+    }, speed);
+  }
+
+  function startIntro() {
+    typeText(t1, frases[0], 60);
+    setTimeout(() => typeText(t2, frases[1], 60), 900);
+    setTimeout(() => typeText(t3, frases[2], 60), 1800);
+    setTimeout(() => {
+      typeText(t4, frases[3], 60);
+      camera.style.display = 'block';
+    }, 2700);
+  }
+
+  function flashEffect() {
+    flash.classList.add('active');
+    setTimeout(() => flash.classList.remove('active'), 200);
+  }
+
+  function openPhoto(index) {
+    flashEffect();
+    modal.style.display = 'flex';
+    modalImg.src = fotos[index].img;
+    typeText(modalText, fotos[index].text, 100);
+
+    if (music.paused) music.play();
+
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb';
+    thumb.innerHTML = `<img src="${fotos[index].img}">`;
+    thumb.onclick = () => openPhoto(index);
+    album.appendChild(thumb);
+  }
+
+  camera.onclick = () => {
+    if (fotoIndex < fotos.length) {
+      openPhoto(fotoIndex);
+      fotoIndex++;
+    }
+  };
+
+  close.onclick = () => {
+    modal.style.display = 'none';
+    if (typingInterval) {
+      clearInterval(typingInterval);
+      typingInterval = null;
+    }
+  };
+
+  startIntro();
+</script>
+
+</body>
+</html>
